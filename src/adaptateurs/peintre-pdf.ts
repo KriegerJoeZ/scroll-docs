@@ -1,13 +1,12 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
-import type { Ligne } from '../coeur/types'
-import type { Page } from '../lecteurs/pdf'
+import type { Region } from '../coeur/types'
 
-const MARGE = 6 // points autour de la colonne et des lignes
+const MARGE = 6 // points autour de la région
 
-/** Dessine une région de page (figure, tableau, pour la zone visuels) à la largeur voulue, en gardant les pages récentes en cache. */
+/** Dessine une région de page (figure, tableau, formule) à la largeur voulue, en gardant les pages récentes en cache. */
 export class PeintrePdf {
   private cache = new Map<string, Promise<HTMLCanvasElement>>()
-  constructor(private doc: PDFDocumentProxy, private pages: Page[]) {}
+  constructor(private doc: PDFDocumentProxy) {}
 
   private pageDessinee(numero: number, echelle: number) {
     const cle = `${numero}@${echelle.toFixed(3)}`
@@ -23,33 +22,23 @@ export class PeintrePdf {
         return canvas
       })()
       this.cache.set(cle, p)
-      if (this.cache.size > 6) this.cache.delete(this.cache.keys().next().value!)
+      if (this.cache.size > 4) this.cache.delete(this.cache.keys().next().value!)
     }
     return p
   }
 
   /** Rend une image de la région, large de `largeurPx` pixels réels. */
-  async peindre(region: Ligne[], largeurPx: number): Promise<HTMLCanvasElement> {
-    const segments = [...new Set(region.map((l) => l.page))].map((numero) => {
-      const lignes = region.filter((l) => l.page === numero)
-      const page = this.pages[numero - 1]
-      const x0 = Math.max(0, page.xMin - MARGE)
-      const x1 = Math.min(page.largeur, page.xMax + MARGE)
-      const y0 = Math.max(0, Math.min(...lignes.map((l) => l.y0)) - MARGE)
-      const y1 = Math.min(page.hauteur, Math.max(...lignes.map((l) => l.y1)) + MARGE)
-      return { numero, x0, x1, y0, y1, echelle: largeurPx / (x1 - x0) }
-    })
+  async peindre(r: Region, largeurPx: number): Promise<HTMLCanvasElement> {
+    const page = await this.doc.getPage(r.page)
+    const { width, height } = page.getViewport({ scale: 1 })
+    const x0 = Math.max(0, r.x0 - MARGE), x1 = Math.min(width, r.x1 + MARGE)
+    const y0 = Math.max(0, r.y0 - MARGE), y1 = Math.min(height, r.y1 + MARGE)
+    const echelle = largeurPx / (x1 - x0)
+    const source = await this.pageDessinee(r.page, echelle)
     const sortie = document.createElement('canvas')
     sortie.width = largeurPx
-    sortie.height = Math.ceil(segments.reduce((h, s) => h + (s.y1 - s.y0) * s.echelle, 0))
-    const ctx = sortie.getContext('2d')!
-    let y = 0
-    for (const s of segments) {
-      const source = await this.pageDessinee(s.numero, s.echelle)
-      const h = (s.y1 - s.y0) * s.echelle
-      ctx.drawImage(source, s.x0 * s.echelle, s.y0 * s.echelle, largeurPx, h, 0, y, largeurPx, h)
-      y += h
-    }
+    sortie.height = Math.ceil((y1 - y0) * echelle)
+    sortie.getContext('2d')!.drawImage(source, x0 * echelle, y0 * echelle, largeurPx, sortie.height, 0, 0, largeurPx, sortie.height)
     return sortie
   }
 }

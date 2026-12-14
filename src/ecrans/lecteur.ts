@@ -1,7 +1,7 @@
-import { composerBlocs } from '../coeur/composer'
+import { composerBlocs, sommaire } from '../coeur/composer'
 import { decouper, VERSION_DECOUPEUR, type Tient } from '../coeur/decoupeur'
 import { deplacer, ETAT_INITIAL, indexDe } from '../coeur/lecture'
-import type { Morceau, Paragraphe, Segment } from '../coeur/types'
+import type { Morceau, Paragraphe, Partie, Segment } from '../coeur/types'
 import { depot } from '../adaptateurs/depot-indexeddb'
 import { LectureImpossible, lirePdf, ouvrirPdf } from '../lecteurs/pdf'
 import { ecouterGestes } from './gestes'
@@ -49,6 +49,8 @@ export async function lecteur(racine: HTMLElement, id: string, retour: () => voi
   const fermer = el('button', 'retour', '‹')
   fermer.setAttribute('aria-label', 'Retour aux documents')
   fermer.onclick = retour
+  const plan = el('button', 'plan', '☰')
+  plan.setAttribute('aria-label', 'Sommaire')
   const aa = el('button', 'aa', 'Aa')
   aa.setAttribute('aria-label', 'Police et taille du texte')
   const progression = el('div', 'progression')
@@ -56,11 +58,13 @@ export async function lecteur(racine: HTMLElement, id: string, retour: () => voi
   piste.tabIndex = 0
   const panneau = el('div', 'reglages')
   panneau.hidden = true
+  const volet = el('nav', 'sommaire')
+  volet.hidden = true
   const bulle = el('div', 'bulle')
   const indice = el('div', 'indice', 'Glisse vers le haut')
   racine.replaceChildren(el('main', 'lecteur', undefined,
-    progression, el('header', 'barre-haut', undefined, fermer, el('span', 'titre', fiche.nom), aa),
-    piste, indice, bulle, panneau))
+    progression, el('header', 'barre-haut', undefined, fermer, el('span', 'titre', fiche.nom), plan, aa),
+    piste, indice, bulle, panneau, volet))
 
   let paragraphes: Paragraphe[]
   try {
@@ -70,6 +74,8 @@ export async function lecteur(racine: HTMLElement, id: string, retour: () => voi
     return
   }
   const longueur = paragraphes.reduce((n, p) => n + p.texte.length + 1, 0)
+  const parties: Partie[] = sommaire(paragraphes)
+  plan.hidden = parties.length < 2
 
   const lu = await depot.etat(id)
   let etat = typeof lu?.repere === 'number' ? lu : ETAT_INITIAL
@@ -187,8 +193,32 @@ export async function lecteur(racine: HTMLElement, id: string, retour: () => voi
       el('p', 'reglages-titre', 'Taille (ou pince l’écran)'),
       el('div', 'tailles', undefined, moins, el('span', 'taille', `${prefs.taille}`), plus))
   }
-  aa.onclick = () => { panneau.hidden = !panneau.hidden; if (!panneau.hidden) remplirPanneau() }
-  piste.addEventListener('pointerdown', () => { panneau.hidden = true })
+  aa.onclick = () => { volet.hidden = true; panneau.hidden = !panneau.hidden; if (!panneau.hidden) remplirPanneau() }
+  piste.addEventListener('pointerdown', () => { panneau.hidden = true; volet.hidden = true })
+
+  // Sommaire : toutes les parties d'un coup d'œil ; un toucher y mène.
+  const ouvrirSommaire = () => {
+    const ici = index < morceaux.length ? morceaux[index].debut : longueur
+    const courante = parties.reduce((k, p, i) => (p.repere <= ici ? i : k), -1)
+    const liste = el('ol', 'parties', undefined, ...parties.map((p, i) => {
+      const b = el('button', `niveau-${Math.min(p.niveau, 3)}${i === courante ? ' courante' : ''}`, p.titre)
+      b.onclick = () => {
+        etat = { ...etat, repere: p.repere }
+        index = indexDe(morceaux.map((m) => m.debut), p.repere)
+        volet.hidden = true
+        placer(0, false)
+        sauver()
+      }
+      return el('li', '', undefined, b)
+    }))
+    const fermerVolet = el('button', 'fermer-volet', '×')
+    fermerVolet.setAttribute('aria-label', 'Fermer le sommaire')
+    fermerVolet.onclick = () => { volet.hidden = true }
+    volet.replaceChildren(el('div', 'sommaire-tete', undefined, el('p', 'reglages-titre', 'Sommaire'), fermerVolet), liste)
+    volet.hidden = false
+    liste.querySelector('.courante')?.scrollIntoView({ block: 'center' })
+  }
+  plan.onclick = () => { panneau.hidden = true; if (volet.hidden) ouvrirSommaire(); else volet.hidden = true }
 
   let redimension = 0
   const surRedimension = () => { clearTimeout(redimension); redimension = window.setTimeout(paginer, 200) }

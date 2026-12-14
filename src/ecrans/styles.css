@@ -62,3 +62,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pas:disabled { opacity: .35; cursor: default; }
 .taille { min-width: 3ch; text-align: center; font-variant-numeric: tabular-nums; }
 .attente { color: var(--doux); text-align: center; padding: 80px 24px; }
+
+.plan { font-size: 19px; padding: 0 6px; color: var(--texte); }
+.plan[hidden] { display: none; }
+.sommaire { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); background: var(--fond); }
+.sommaire[hidden] { display: none; }
+.sommaire-tete { display: flex; align-items: center; justify-content: space-between; }
+.fermer-volet { font-size: 28px; line-height: 1; padding: 0 6px; }
+.parties { list-style: none; margin: 8px 0 0; padding: 0; overflow-y: auto; flex: 1; }
+.parties button { display: block; width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; font-family: var(--police); }
+.parties .niveau-1 { font-size: 18px; font-weight: 600; margin-top: 6px; }
+.parties .niveau-2 { font-size: 16px; padding-left: 28px; color: #d6d3cb; }
+.parties .niveau-3 { font-size: 15px; padding-left: 44px; color: var(--doux); }
+.parties .courante { background: #ffffff12; color: var(--accent); }

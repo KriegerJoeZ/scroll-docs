@@ -67,3 +67,11 @@ describe('decouper', () => {
     expect(reperes([p('abc'), p('de'), p('f')])).toEqual([0, 4, 7])
   })
 })
+
+describe('decouper, visuels', () => {
+  it('un visuel occupe un écran à lui seul, à sa place', () => {
+    const visuel = { page: 1, x0: 0, y0: 0, x1: 10, y1: 10, nature: 'figure' as const }
+    const m = decouper([p('Avant.'), { titre: false, texte: '', visuel }, p('Après.')], ecran(1000))
+    expect(m.map((x) => (x.paragraphes[0].visuel ? 'visuel' : x.paragraphes[0].texte))).toEqual(['Avant.', 'visuel', 'Après.'])
+  })
+})

@@ -13,18 +13,32 @@ export interface Ligne {
   debut?: boolean
   /** Ligne d'un titre. */
   titre?: boolean
+  /** Niveau du titre : 1 pour une grande partie, 2 pour une sous-partie… */
+  niveau?: number
 }
+
+/** Rectangle d'une page, en points, y compté depuis le haut. */
+export interface Region { page: number; x0: number; y0: number; x1: number; y1: number }
+
+/** Figure, schéma, tableau ou formule : montré en image, hors du fil texte. */
+export interface Visuel extends Region { nature: 'figure' | 'tableau' | 'formule' }
 
 export interface Bloc {
-  type: 'titre' | 'paragraphe'
+  type: 'titre' | 'paragraphe' | 'visuel'
   lignes: Ligne[]
+  visuel?: Visuel
 }
 
-/** Un paragraphe du texte composé du document. */
+/** Un paragraphe du texte composé du document (ou un visuel, à sa place dans le fil). */
 export interface Paragraphe {
   titre: boolean
   texte: string
+  niveau?: number
+  visuel?: Visuel
 }
+
+/** Une entrée de l'écran Sommaire. */
+export interface Partie { titre: string; niveau: number; repere: number }
 
 /** Un bout de paragraphe placé dans un morceau. */
 export interface Segment extends Paragraphe {

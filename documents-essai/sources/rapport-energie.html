@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Rapport sur l'énergie solaire</title>
+<style>
+ body { font: 11pt/1.45 Georgia, serif; margin: 0 1.5cm; color: #111; }
+ h1 { font-size: 22pt; margin: 0 0 12pt; } h2 { font-size: 16pt; margin: 18pt 0 8pt; } h3 { font-size: 13pt; margin: 12pt 0 6pt; }
+ .couverture { height: 24cm; display: flex; flex-direction: column; justify-content: center; text-align: center; page-break-after: always; }
+ .couverture h1 { font-size: 30pt; }
+ .sommaire { page-break-after: always; } .sommaire p { display: flex; margin: 4pt 0; } .sommaire span.pts { flex: 1; border-bottom: 1px dotted #555; margin: 0 4pt 4pt; }
+ .chap { page-break-before: always; } figure { margin: 14pt 0; text-align: center; } figcaption { font-size: 9pt; font-style: italic; }
+ table { border-collapse: collapse; margin: 10pt auto; font-size: 10pt; } td, th { border: 1px solid #333; padding: 3pt 8pt; }
+</style></head><body>
+<div class="couverture"><h1>L'énergie solaire en France</h1><p>Rapport d'essai pour Scroll Docs</p><p>Décembre 2026</p></div>
+<div class="sommaire"><h2 style="margin-top:0">Sommaire</h2>
+<p>1. Introduction<span class="pts"></span>3</p><p>2. Le fonctionnement d'un panneau<span class="pts"></span>4</p><p>2.1 La cellule photovoltaïque<span class="pts"></span>4</p><p>2.2 Le rendement<span class="pts"></span>5</p><p>3. Les chiffres clés<span class="pts"></span>6</p><p>4. Conclusion<span class="pts"></span>7</p></div>
+<section class="chap"><h1>1. Introduction</h1>
+<p>Le soleil envoie chaque heure sur la Terre plus d'énergie que l'humanité n'en consomme en une année. Capter une petite part de ce flux suffit, en théorie, à couvrir une grande partie de nos besoins en électricité. La France a longtemps misé sur le nucléaire, mais le solaire progresse vite depuis une dizaine d'années.</p>
+<p>Ce rapport présente le principe d'un panneau photovoltaïque, son rendement réel, puis quelques chiffres sur le parc installé. Il se termine par les limites de cette énergie et par les pistes d'amélioration étudiées aujourd'hui dans les laboratoires.</p>
+<p>Les panneaux posés sur les toits des maisons représentent une part croissante des installations. Les grandes centrales au sol, installées sur d'anciens terrains industriels, fournissent toutefois l'essentiel de la production.</p></section>
+<section class="chap"><h1>2. Le fonctionnement d'un panneau</h1>
+<h2>2.1 La cellule photovoltaïque</h2>
+<p>Un panneau est formé de cellules en silicium. Quand la lumière frappe une cellule, elle libère des électrons qui se mettent à circuler : c'est le courant électrique. Les cellules sont reliées entre elles pour atteindre une tension utile, puis un onduleur transforme ce courant continu en courant alternatif.</p>
+<figure><svg width="420" height="190" viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="13">
+ <rect x="10" y="40" width="120" height="70" fill="#9cc3e6" stroke="#123"/><text x="70" y="80" text-anchor="middle">Panneau</text>
+ <rect x="160" y="40" width="110" height="70" fill="#f6d27a" stroke="#123"/><text x="215" y="80" text-anchor="middle">Onduleur</text>
+ <rect x="300" y="40" width="110" height="70" fill="#a8d5a2" stroke="#123"/><text x="355" y="80" text-anchor="middle">Réseau</text>
+ <line x1="130" y1="75" x2="160" y2="75" stroke="#123" stroke-width="3"/><line x1="270" y1="75" x2="300" y2="75" stroke="#123" stroke-width="3"/>
+ <text x="145" y="140" text-anchor="middle" font-size="11">courant continu</text><text x="285" y="160" text-anchor="middle" font-size="11">courant alternatif</text>
+ <circle cx="40" cy="20" r="14" fill="#ffcc00"/><text x="70" y="24" font-size="11">Soleil</text></svg>
+<figcaption>Figure 1 : du panneau au réseau électrique.</figcaption></figure>
+<h2>2.2 Le rendement</h2>
+<p>Le rendement mesure la part de la lumière reçue qui devient de l'électricité. Les panneaux vendus aujourd'hui atteignent entre vingt et vingt-trois pour cent. Le reste de l'énergie se perd surtout en chaleur, ce qui explique qu'un panneau produise moins par forte chaleur que par une journée froide et claire.</p>
+<p>L'orientation compte aussi : en France, un toit tourné vers le sud et incliné d'environ trente degrés donne le meilleur résultat sur l'année.</p></section>
+<section class="chap"><h1>3. Les chiffres clés</h1>
+<p>Le parc solaire français a fortement grandi depuis 2015. Le tableau ci-dessous donne quelques ordres de grandeur arrondis, utiles pour comparer.</p>
+<table><tr><th>Année</th><th>Puissance installée</th><th>Part de l'électricité</th></tr><tr><td>2015</td><td>6 GW</td><td>1,4 %</td></tr><tr><td>2020</td><td>11 GW</td><td>2,5 %</td></tr><tr><td>2025</td><td>25 GW</td><td>5 %</td></tr></table>
+<p>Ces chiffres montrent une croissance rapide, mais la part du solaire reste modeste face au nucléaire, qui fournit encore la majorité de l'électricité du pays.</p></section>
+<section class="chap"><h1>4. Conclusion</h1>
+<p>Le solaire est devenu une énergie bon marché et simple à installer. Son principal défaut reste l'intermittence : il ne produit rien la nuit et peu en hiver. Le stockage, par batteries ou par d'autres moyens, sera la clé de son développement dans les années qui viennent.</p></section>
+</body></html>

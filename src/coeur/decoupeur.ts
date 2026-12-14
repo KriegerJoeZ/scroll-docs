@@ -1,7 +1,7 @@
 import type { Morceau, Paragraphe, Segment } from './types'
 
 /** Change à chaque évolution du texte composé : le cache est alors refait. */
-export const VERSION_DECOUPEUR = 3
+export const VERSION_DECOUPEUR = 4
 /** Plafond d'un morceau, pour garder le rythme d'un fil même en petite police. */
 export const MOTS_MAX = 60
 
@@ -70,11 +70,19 @@ export function decouper(paragraphes: Paragraphe[], tient: Tient, motsMax = MOTS
   }
 
   paragraphes.forEach((p, i) => {
+    if (p.visuel) {
+      // Un visuel occupe toujours un écran à lui seul.
+      fermer()
+      partieDuMorceau = partie
+      cur = [{ titre: false, texte: '', debut: debuts[i], suite: false, visuel: p.visuel }]
+      fermer()
+      return
+    }
     if (p.titre) {
       fermer()
       partie = p.texte
       partieDuMorceau = partie
-      cur = [{ titre: true, texte: p.texte, debut: debuts[i], suite: false }]
+      cur = [{ titre: true, texte: p.texte, niveau: p.niveau, debut: debuts[i], suite: false }]
       return
     }
     const der = cur[cur.length - 1]

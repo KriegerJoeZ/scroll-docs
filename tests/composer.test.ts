@@ -16,7 +16,7 @@ describe('composer', () => {
   })
   it('sépare les titres et les paragraphes', () => {
     const p = composer([l('Titre', { debut: true, titre: true }), l('Texte', { debut: true }), l('suite'), l('Autre', { debut: true })])
-    expect(p).toEqual([{ titre: true, texte: 'Titre' }, { titre: false, texte: 'Texte suite' }, { titre: false, texte: 'Autre' }])
+    expect(p).toEqual([{ titre: true, texte: 'Titre', niveau: 1 }, { titre: false, texte: 'Texte suite' }, { titre: false, texte: 'Autre' }])
   })
   it('un morceau qui commence au milieu d’un paragraphe forme quand même un paragraphe', () => {
     expect(composer([l('milieu'), l('fin')])).toEqual([{ titre: false, texte: 'milieu fin' }])
