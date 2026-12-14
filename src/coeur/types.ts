@@ -9,7 +9,7 @@ export interface Ligne {
   y0: number
   y1: number
   texte: string
-  /** Première ligne d'un bloc (ouvre un paragraphe à l'affichage). */
+  /** Première ligne d'un bloc (ouvre un paragraphe). */
   debut?: boolean
   /** Ligne d'un titre. */
   titre?: boolean
@@ -20,29 +20,31 @@ export interface Bloc {
   lignes: Ligne[]
 }
 
-/** Ce qui occupe un écran dans le fil texte. */
-export interface Morceau {
-  id: number
-  lignes: Ligne[]
-  mots: number
-  partie?: string
-}
-
-export interface Reglages {
-  lignesMin: number
-  lignesMax: number
-}
-
-export const REGLAGES_DEFAUT: Reglages = { lignesMin: 3, lignesMax: 6 }
-
-/** Un paragraphe prêt à afficher en texte. */
+/** Un paragraphe du texte composé du document. */
 export interface Paragraphe {
   titre: boolean
   texte: string
 }
 
-/** Position dans les deux fils. */
+/** Un bout de paragraphe placé dans un morceau. */
+export interface Segment extends Paragraphe {
+  /** Repère du premier caractère dans le texte du document. */
+  debut: number
+  /** Suite d'un paragraphe commencé dans le morceau précédent. */
+  suite: boolean
+}
+
+/** Ce qui occupe un écran dans le fil texte ; recalculé selon la taille du texte et de l'écran. */
+export interface Morceau {
+  id: number
+  debut: number
+  paragraphes: Segment[]
+  mots: number
+  partie?: string
+}
+
+/** Position dans les deux fils. Le repère (rang d'un caractère du texte) survit au zoom. */
 export interface EtatDeLecture {
-  position: number
+  repere: number
   positionVisuels: number
 }

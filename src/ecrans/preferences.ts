@@ -9,7 +9,8 @@ export const POLICES: Police[] = [
 ]
 
 export const TAILLE_MIN = 14
-export const TAILLE_MAX = 32
+export const TAILLE_MAX = 40
+export const bornerTaille = (t: number) => Math.round(Math.min(TAILLE_MAX, Math.max(TAILLE_MIN, t)))
 
 export interface Preferences { police: string; taille: number }
 
@@ -20,7 +21,7 @@ export function lirePreferences(): Preferences {
   try {
     const p = { ...DEFAUT, ...JSON.parse(localStorage.getItem(CLE) ?? '{}') } as Preferences
     if (!POLICES.some((x) => x.id === p.police)) p.police = DEFAUT.police
-    p.taille = Math.min(TAILLE_MAX, Math.max(TAILLE_MIN, Number(p.taille) || DEFAUT.taille))
+    p.taille = bornerTaille(Number(p.taille) || DEFAUT.taille)
     return p
   } catch {
     return { ...DEFAUT }

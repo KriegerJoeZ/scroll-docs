@@ -1,10 +1,10 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
-import type { Morceau } from '../coeur/types'
+import type { Ligne } from '../coeur/types'
 import type { Page } from '../lecteurs/pdf'
 
 const MARGE = 6 // points autour de la colonne et des lignes
 
-/** Dessine les tranches d'un morceau à la largeur voulue, en gardant les pages récentes en cache. */
+/** Dessine une région de page (figure, tableau, pour la zone visuels) à la largeur voulue, en gardant les pages récentes en cache. */
 export class PeintrePdf {
   private cache = new Map<string, Promise<HTMLCanvasElement>>()
   constructor(private doc: PDFDocumentProxy, private pages: Page[]) {}
@@ -28,10 +28,10 @@ export class PeintrePdf {
     return p
   }
 
-  /** Rend une image du morceau, large de `largeurPx` pixels réels. */
-  async peindre(morceau: Morceau, largeurPx: number): Promise<HTMLCanvasElement> {
-    const segments = [...new Set(morceau.lignes.map((l) => l.page))].map((numero) => {
-      const lignes = morceau.lignes.filter((l) => l.page === numero)
+  /** Rend une image de la région, large de `largeurPx` pixels réels. */
+  async peindre(region: Ligne[], largeurPx: number): Promise<HTMLCanvasElement> {
+    const segments = [...new Set(region.map((l) => l.page))].map((numero) => {
+      const lignes = region.filter((l) => l.page === numero)
       const page = this.pages[numero - 1]
       const x0 = Math.max(0, page.xMin - MARGE)
       const x1 = Math.min(page.largeur, page.xMax + MARGE)

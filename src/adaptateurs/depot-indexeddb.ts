@@ -1,9 +1,10 @@
 import { openDB, type DBSchema } from 'idb'
-import type { EtatDeLecture, Morceau } from '../coeur/types'
-import type { Page } from '../lecteurs/pdf'
+import type { EtatDeLecture, Paragraphe } from '../coeur/types'
 
-export interface FicheDocument { id: string; nom: string; importe: number; morceaux?: number; position?: number }
-export interface Decoupage { version: number; morceaux: Morceau[]; pages: Page[] }
+/** `avance` : part du texte déjà parcourue, de 0 à 1. */
+export interface FicheDocument { id: string; nom: string; importe: number; avance?: number }
+/** Texte composé du document, gardé en cache ; les morceaux se recalculent à l'affichage. */
+export interface Decoupage { version: number; paragraphes: Paragraphe[] }
 
 interface Schema extends DBSchema {
   documents: { key: string; value: FicheDocument }

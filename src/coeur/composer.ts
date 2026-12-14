@@ -1,10 +1,10 @@
-import type { Ligne, Paragraphe } from './types'
+import type { Bloc, Ligne, Paragraphe } from './types'
 
 /** Mot coupé en fin de ligne : « infor- » suivi de « mation ». */
 const COUPURE = /\p{L}-$/u
 const SUITE_MINUSCULE = /^\p{Ll}/u
 
-/** Recolle les lignes d'un morceau en paragraphes de texte, prêts à afficher dans n'importe quelle police. */
+/** Recolle des lignes en paragraphes de texte, prêts à afficher dans n'importe quelle police. */
 export function composer(lignes: Ligne[]): Paragraphe[] {
   const paragraphes: Paragraphe[] = []
   lignes.forEach((l, i) => {
@@ -20,3 +20,7 @@ export function composer(lignes: Ligne[]): Paragraphe[] {
   })
   return paragraphes
 }
+
+/** Texte composé d'un document entier, à partir des blocs de son lecteur. */
+export const composerBlocs = (blocs: Bloc[]): Paragraphe[] =>
+  composer(blocs.flatMap((b) => b.lignes.map((l, k) => ({ ...l, debut: k === 0, titre: b.type === 'titre' }))))

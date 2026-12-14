@@ -17,7 +17,7 @@ export async function accueil(racine: HTMLElement, ouvrir: (id: string) => void)
 
   const liste = el('ul', 'liste')
   for (const d of await depot.listerDocuments()) {
-    const avance = d.morceaux ? Math.round((((d.position ?? 0) + 1) / d.morceaux) * 100) : 0
+    const avance = Math.round((d.avance ?? 0) * 100)
     const barre = el('div', 'barre', undefined, el('div', 'barre-pleine'))
     ;(barre.firstChild as HTMLElement).style.width = `${avance}%`
     const suppr = el('button', 'discret', 'Retirer')
@@ -27,7 +27,7 @@ export async function accueil(racine: HTMLElement, ouvrir: (id: string) => void)
       await depot.supprimer(d.id)
       accueil(racine, ouvrir)
     }
-    const info = d.morceaux ? `Morceau ${(d.position ?? 0) + 1} sur ${d.morceaux}` : 'Pas encore ouvert'
+    const info = d.avance === undefined ? 'Pas encore ouvert' : avance >= 100 ? 'Terminé' : `${avance} % parcouru`
     const item = el('li', 'doc', undefined,
       el('div', 'doc-tete', undefined, el('strong', '', d.nom), suppr),
       el('span', 'doc-info', info), barre)
