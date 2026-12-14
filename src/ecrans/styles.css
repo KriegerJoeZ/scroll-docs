@@ -1,0 +1,30 @@
+:root { --fond: #101012; --texte: #f2f0ea; --doux: #9a978f; --accent: #f2c14e; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font: 16px/1.5 system-ui, sans-serif; overscroll-behavior: none; }
+#app { height: 100dvh; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+.accueil { max-width: 560px; margin: 0 auto; padding: 32px 20px; }
+.accueil h1 { font-family: Georgia, serif; font-weight: 400; font-size: 34px; margin: 0 0 20px; }
+.bouton-principal { width: 100%; padding: 14px; border-radius: 14px; background: var(--accent); color: #241a00; font-weight: 600; }
+.vide { color: var(--doux); text-align: center; margin-top: 40px; }
+.liste { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
+.doc { padding: 14px 16px; border-radius: 14px; background: #1b1b1f; cursor: pointer; }
+.doc-tete { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.doc-tete strong { font-weight: 500; overflow-wrap: anywhere; }
+.doc-info { font-size: 13px; color: var(--doux); }
+.discret { font-size: 13px; color: var(--doux); flex: none; }
+.barre { height: 4px; border-radius: 2px; background: #2c2c31; margin-top: 10px; overflow: hidden; }
+.barre-pleine { height: 100%; background: var(--accent); }
+
+.lecteur { height: 100%; display: flex; flex-direction: column; }
+.barre-haut { display: flex; align-items: center; gap: 10px; padding: 10px 14px 6px; font-size: 13px; color: var(--doux); }
+.retour { font-size: 28px; line-height: 1; padding: 0 8px 4px 0; color: var(--texte); }
+.titre { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.progression { height: 2px; margin: 0 14px; background: #2c2c31; }
+.progression::after { content: ''; display: block; height: 100%; width: var(--avance, 0); background: var(--accent); transition: width .3s; }
+.piste { position: relative; flex: 1; overflow: hidden; touch-action: none; user-select: none; outline: none; }
+.carte { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; transition: transform .34s cubic-bezier(.2, .8, .2, 1); }
+.tranche { display: block; max-height: 100%; border-radius: 10px; background: #fff; }
+.partie { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--doux); }
+.attente { color: var(--doux); text-align: center; padding: 40px 24px; }
