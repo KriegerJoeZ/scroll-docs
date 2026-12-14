@@ -9,6 +9,10 @@ export interface Ligne {
   y0: number
   y1: number
   texte: string
+  /** Première ligne d'un bloc (ouvre un paragraphe à l'affichage). */
+  debut?: boolean
+  /** Ligne d'un titre. */
+  titre?: boolean
 }
 
 export interface Bloc {
@@ -30,6 +34,12 @@ export interface Reglages {
 }
 
 export const REGLAGES_DEFAUT: Reglages = { lignesMin: 3, lignesMax: 6 }
+
+/** Un paragraphe prêt à afficher en texte. */
+export interface Paragraphe {
+  titre: boolean
+  texte: string
+}
 
 /** Position dans les deux fils. */
 export interface EtatDeLecture {

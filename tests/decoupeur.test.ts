@@ -14,7 +14,7 @@ const toutes = (m: { lignes: Ligne[] }[]) => m.flatMap((x) => x.lignes)
 describe('decouper', () => {
   it('garde toutes les lignes, dans l’ordre, sans doublon', () => {
     const blocs = [para(2), para(9), para(1), para(4)]
-    expect(toutes(decouper(blocs, R))).toEqual(blocs.flatMap((b) => b.lignes))
+    expect(toutes(decouper(blocs, R))).toMatchObject(blocs.flatMap((b) => b.lignes))
   })
 
   it('ne dépasse jamais la taille maximale', () => {

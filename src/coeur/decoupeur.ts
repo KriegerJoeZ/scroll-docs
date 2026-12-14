@@ -1,7 +1,7 @@
 import type { Bloc, Ligne, Morceau, Reglages } from './types'
 
 /** Change à chaque évolution des règles : les découpages en cache sont alors refaits. */
-export const VERSION_DECOUPEUR = 1
+export const VERSION_DECOUPEUR = 2
 
 const compterMots = (lignes: Ligne[]) =>
   lignes.reduce((n, l) => n + (l.texte.match(/\S+/g)?.length ?? 0), 0)
@@ -36,8 +36,10 @@ export function decouper(blocs: Bloc[], reglages: Reglages): Morceau[] {
     if (courant.length) groupes.push({ lignes: courant, partie })
     courant = []
   }
-  for (const bloc of blocs) {
-    if (bloc.type === 'titre') {
+  for (const brut of blocs) {
+    const titre = brut.type === 'titre'
+    const bloc = { ...brut, lignes: brut.lignes.map((l, k) => ({ ...l, debut: k === 0, titre })) }
+    if (titre) {
       fermer()
       partie = bloc.lignes.map((l) => l.texte).join(' ').trim()
       courant = [...bloc.lignes]

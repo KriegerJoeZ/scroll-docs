@@ -1,11 +1,12 @@
 import { decouper, VERSION_DECOUPEUR } from '../coeur/decoupeur'
 import { deplacer, ETAT_INITIAL } from '../coeur/lecture'
+import { composer } from '../coeur/composer'
 import { REGLAGES_DEFAUT, type Morceau } from '../coeur/types'
 import { depot } from '../adaptateurs/depot-indexeddb'
-import { PeintrePdf } from '../adaptateurs/peintre-pdf'
 import { LectureImpossible, lirePdf, ouvrirPdf } from '../lecteurs/pdf'
 import { ecouterGestes } from './gestes'
 import { el } from './outils'
+import { appliquerPreferences, lirePreferences, POLICES, TAILLE_MAX, TAILLE_MIN } from './preferences'
 
 const MESSAGES = {
   scanne: 'Ce PDF ne contient que des images de pages (document scanné). Les scans viendront dans une prochaine version.',
@@ -24,24 +25,27 @@ export async function lecteur(racine: HTMLElement, id: string, retour: () => voi
   const fermer = el('button', 'retour', '‹')
   fermer.setAttribute('aria-label', 'Retour aux documents')
   fermer.onclick = retour
+  const aa = el('button', 'aa', 'Aa')
+  aa.setAttribute('aria-label', 'Police et taille du texte')
   const piste = el('div', 'piste', undefined, el('p', 'attente', 'Découpage du document…'))
   piste.tabIndex = 0
+  const panneau = el('div', 'reglages')
+  panneau.hidden = true
   racine.replaceChildren(el('main', 'lecteur', undefined,
-    el('header', 'barre-haut', undefined, fermer, titre, compteur), progression, piste))
+    el('header', 'barre-haut', undefined, fermer, titre, compteur, aa), progression, piste, panneau))
 
   let morceaux: Morceau[]
-  let peintre: PeintrePdf
   try {
-    const doc = await ouvrirPdf(octets)
     let dec = await depot.decoupage(id)
     if (dec?.version !== VERSION_DECOUPEUR) {
+      const doc = await ouvrirPdf(octets)
       const { blocs, pages } = await lirePdf(doc)
+      doc.cleanup()
       dec = { version: VERSION_DECOUPEUR, morceaux: decouper(blocs, REGLAGES_DEFAUT), pages }
       await depot.enregistrerDecoupage(id, dec)
       await depot.majFiche({ ...fiche, morceaux: dec.morceaux.length })
     }
     morceaux = dec.morceaux
-    peintre = new PeintrePdf(doc, dec.pages)
   } catch (e) {
     const code = e instanceof LectureImpossible ? e.code : 'illisible'
     piste.replaceChildren(el('p', 'attente', MESSAGES[code]))
@@ -55,18 +59,52 @@ export async function lecteur(racine: HTMLElement, id: string, retour: () => voi
     if (c) return c
     c = el('section', 'carte')
     const m = morceaux[i]
-    if (m.partie && m.lignes[0].texte !== m.partie) c.append(el('span', 'partie', m.partie))
-    const largeur = Math.min(piste.clientWidth - 24, 720)
-    peintre.peindre(m, Math.round(largeur * devicePixelRatio)).then((canvas) => {
-      canvas.className = 'tranche'
-      canvas.style.width = `${largeur}px`
-      canvas.setAttribute('aria-label', m.lignes.map((l) => l.texte).join(' '))
-      c!.append(canvas)
-    })
+    const paragraphes = composer(m.lignes)
+    if (m.partie && !paragraphes[0]?.titre) c.append(el('span', 'partie', m.partie))
+    const texte = el('div', 'texte', undefined,
+      ...paragraphes.map((p) => el(p.titre ? 'h2' : 'p', '', p.texte)))
+    c.append(texte)
     cartes.set(i, c)
     piste.append(c)
+    ajuster(c, texte)
     return c
   }
+
+  /** Si un morceau dépasse l'écran avec la taille choisie, on réduit ce seul morceau jusqu'à ce qu'il tienne. */
+  const ajuster = (c: HTMLElement, texte: HTMLElement) => {
+    let taille = parseFloat(getComputedStyle(texte).fontSize)
+    while (c.scrollHeight > c.clientHeight + 1 && taille > 12) {
+      taille -= 1
+      texte.style.fontSize = `${taille}px`
+    }
+  }
+
+  const redessiner = () => {
+    for (const c of cartes.values()) c.remove()
+    cartes.clear()
+    placer(0, false)
+  }
+
+  let prefs = lirePreferences()
+  const remplirPanneau = () => {
+    const polices = el('div', 'polices', undefined, ...POLICES.map((p) => {
+      const b = el('button', p.id === prefs.police ? 'police choisie' : 'police', p.nom)
+      b.style.fontFamily = p.pile
+      b.onclick = () => { prefs = { ...prefs, police: p.id }; changer() }
+      return b
+    }))
+    const moins = el('button', 'pas', 'A−')
+    moins.disabled = prefs.taille <= TAILLE_MIN
+    moins.onclick = () => { prefs = { ...prefs, taille: prefs.taille - 2 }; changer() }
+    const plus = el('button', 'pas', 'A+')
+    plus.disabled = prefs.taille >= TAILLE_MAX
+    plus.onclick = () => { prefs = { ...prefs, taille: prefs.taille + 2 }; changer() }
+    panneau.replaceChildren(el('p', 'reglages-titre', 'Police'), polices,
+      el('p', 'reglages-titre', 'Taille'), el('div', 'tailles', undefined, moins, el('span', 'taille', `${prefs.taille}`), plus))
+  }
+  const changer = () => { appliquerPreferences(prefs); remplirPanneau(); redessiner() }
+  aa.onclick = () => { panneau.hidden = !panneau.hidden; if (!panneau.hidden) remplirPanneau() }
+  piste.addEventListener('pointerdown', () => { panneau.hidden = true })
 
   const placer = (decalage = 0, animer = true) => {
     for (const [i, c] of cartes) if (Math.abs(i - etat.position) > 3) { c.remove(); cartes.delete(i) }

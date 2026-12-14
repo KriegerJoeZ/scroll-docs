@@ -30,7 +30,7 @@ function lignesDeLaPage(items: TextItem[], numero: number, hauteur: number): Lig
     .map((i) => {
       const taille = Math.hypot(i.transform[2], i.transform[3]) || i.height
       const base = hauteur - i.transform[5]
-      return { x0: i.transform[4], x1: i.transform[4] + i.width, base, taille, str: i.str }
+      return { x0: i.transform[4], x1: i.transform[4] + i.width, base, taille, str: i.str.replace(/[\uFB00-\uFB06]/g, (c) => c.normalize('NFKC')) }
     })
     .sort((a, b) => a.base - b.base || a.x0 - b.x0)
   const lignes: LigneBrute[] = []
